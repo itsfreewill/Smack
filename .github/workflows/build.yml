@@ -1,0 +1,49 @@
+name: Build Smack for Mac
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  mac:
+    runs-on: macos-14
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure
+        run: >
+          cmake -S . -B build -G Xcode
+          -DCMAKE_OSX_ARCHITECTURES="arm64;x86_64"
+          -DCMAKE_OSX_DEPLOYMENT_TARGET=11.0
+
+      - name: Build
+        run: cmake --build build --config Release --target Smack_VST3 Smack_AU Smack_Standalone -- -quiet
+
+      - name: Package
+        run: |
+          mkdir -p Smack
+          cp -R build/Smack_artefacts/Release/VST3/Smack.vst3 Smack/
+          cp -R build/Smack_artefacts/Release/AU/Smack.component Smack/
+          cp -R build/Smack_artefacts/Release/Standalone/Smack.app Smack/
+          # Ad-hoc sign so Apple Silicon Macs will load it.
+          codesign --force --deep -s - Smack/Smack.vst3
+          codesign --force --deep -s - Smack/Smack.component
+          codesign --force --deep -s - Smack/Smack.app
+          cp INSTALL-MAC.txt Smack/
+          ditto -c -k --sequesterRsrc --keepParent Smack Smack-mac.zip
+
+      - name: Upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: Smack-mac
+          path: Smack-mac.zip
+
+      - name: Publish download link
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest Smack-mac.zip --title "Smack (latest Mac build)" --notes "Built automatically from the latest code."
