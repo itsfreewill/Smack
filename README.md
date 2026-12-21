@@ -1,0 +1,2 @@
+# Smack
+clipping plugin
