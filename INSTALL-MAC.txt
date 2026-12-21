@@ -1,0 +1,23 @@
+SMACK by FreeWill — installing on your Mac
+==========================================
+
+1. Copy the plugins into your plugin folders.
+   In Finder, press Cmd+Shift+G and paste each path:
+
+     Smack.vst3       ->  ~/Library/Audio/Plug-Ins/VST3
+     Smack.component  ->  ~/Library/Audio/Plug-Ins/Components
+
+   (Smack.app is a standalone version you can open on its own to test.)
+
+2. Let macOS open them. Because Smack isn't from the App Store, macOS
+   blocks it the first time. Open Terminal and paste these two lines:
+
+     xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/VST3/Smack.vst3
+     xattr -dr com.apple.quarantine ~/Library/Audio/Plug-Ins/Components/Smack.component
+
+3. Rescan plugins in your DAW.
+   FL Studio: Options > Manage plugins > Find more plugins.
+   Ableton:   Settings > Plug-Ins > turn on "Use VST3 Plug-In System
+              Folders" (and Audio Units), then Rescan.
+
+Smack shows up under the maker name "FreeWill".
